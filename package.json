@@ -1,12 +1,23 @@
 {
   "name": "clean-commit-action",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "main": "index.js",
-  "repository": "git@github.com:ad1992/clean-commit-action.git",
+  "repository": "git@github.com:TrenchBroom/clean-commit-action.git",
   "author": "Aakansha Doshi <aakansha1216@gmail.com>",
+  "contributors": ["Jonathan Linat <https://github.com/jonathanlinat/>"],
   "license": "MIT",
+  "engines": {
+    "bun": "please-use-npm",
+    "deno": "please-use-npm",
+    "node": ">=20 <21",
+    "npm": ">=10 <11",
+    "pnpm": "please-use-npm",
+    "yarn": "please-use-npm"
+  },
+  "packageManager": "npm@10.2.4",
+  "private": true,
   "dependencies": {
-    "@actions/core": "1.2.3",
-    "@actions/github": "2.1.1"
+    "@actions/core": "1.10.1",
+    "@actions/github": "6.0.0"
   }
 }
