@@ -1,12 +1,13 @@
 const { getInput, setFailed, debug, error } = require('@actions/core');
-const { GitHub, context } = require('@actions/github');
+const { getOctokit, context } = require('@actions/github');
 
 const { BAD_KEYWORDS } = require('./constants');
 
 function filterCommit(commit) {
   commit = commit.toLowerCase();
   const result = [];
-  for(keyword of BAD_KEYWORDS) {
+
+  for (const keyword of BAD_KEYWORDS) {
     if (commit.indexOf(keyword) != -1) {
       result.push(keyword);
     }
@@ -16,35 +17,39 @@ function filterCommit(commit) {
 }
 
 async function verifyCommits(repoToken) {
-  const client = new GitHub(repoToken);
-  const { data: commits } = await client.pulls.listCommits({ owner: context.repo.owner, repo: context.repo.repo, pull_number: context.issue.number})
-  debug(`There are ${commits.length} commits in this pr`);
+  const client = getOctokit(repoToken);
+  const { data: commits } = await client.rest.pulls.listCommits({
+    owner: context.repo.owner,
+    repo: context.repo.repo,
+    pull_number: context.issue.number
+  });
+
+  debug(`There are ${commits.length} commits in this pull request`);
 
   let badCommits = 0;
-  let isCommitBad = false;
+
   for (const commit of commits) {
     const { message } = commit.commit;
-
     const badKeywords = filterCommit(message);
-    if (badKeywords.length) {
-      error(`commit message \"${message}\" contains ${badKeywords.join()}`);
-      isCommitBad = true;
-    }
 
-    if(isCommitBad) {
+    if (badKeywords.length) {
+      error(`commit message "${message}" contains ${badKeywords.join()}`);
       badCommits++;
-      isCommitBad = false;
     }
   }
+
   if (badCommits) {
-    throw Error(`${badCommits} bad commit(s) encountered. Please fix the above errors`);
+    throw new Error(`${badCommits} bad commit(s) encountered. Please fix the above errors`);
   }
 }
+
 async function main() {
   try {
     const repoToken = getInput('repo-token', { required: true });
-    await verifyCommits(repoToken);
+
     debug('Received repo token');
+
+    await verifyCommits(repoToken);
   } catch (e) {
     setFailed(`Action failed with error: ${e.message}`);
   }
