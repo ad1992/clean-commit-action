@@ -30800,14 +30800,15 @@ var __webpack_exports__ = {};
 // This entry need to be wrapped in an IIFE because it need to be isolated against other modules in the chunk.
 (() => {
 const { getInput, setFailed, debug, error } = __nccwpck_require__(4856);
-const { GitHub, context } = __nccwpck_require__(3791);
+const { getOctokit, context } = __nccwpck_require__(3791);
 
 const { BAD_KEYWORDS } = __nccwpck_require__(4537);
 
 function filterCommit(commit) {
   commit = commit.toLowerCase();
   const result = [];
-  for(keyword of BAD_KEYWORDS) {
+
+  for (const keyword of BAD_KEYWORDS) {
     if (commit.indexOf(keyword) != -1) {
       result.push(keyword);
     }
@@ -30817,35 +30818,39 @@ function filterCommit(commit) {
 }
 
 async function verifyCommits(repoToken) {
-  const client = new GitHub(repoToken);
-  const { data: commits } = await client.pulls.listCommits({ owner: context.repo.owner, repo: context.repo.repo, pull_number: context.issue.number})
-  debug(`There are ${commits.length} commits in this pr`);
+  const client = getOctokit(repoToken);
+  const { data: commits } = await client.rest.pulls.listCommits({
+    owner: context.repo.owner,
+    repo: context.repo.repo,
+    pull_number: context.issue.number
+  });
+
+  debug(`There are ${commits.length} commits in this pull request`);
 
   let badCommits = 0;
-  let isCommitBad = false;
+
   for (const commit of commits) {
     const { message } = commit.commit;
-
     const badKeywords = filterCommit(message);
-    if (badKeywords.length) {
-      error(`commit message \"${message}\" contains ${badKeywords.join()}`);
-      isCommitBad = true;
-    }
 
-    if(isCommitBad) {
+    if (badKeywords.length) {
+      error(`commit message "${message}" contains ${badKeywords.join()}`);
       badCommits++;
-      isCommitBad = false;
     }
   }
+
   if (badCommits) {
-    throw Error(`${badCommits} bad commit(s) encountered. Please fix the above errors`);
+    throw new Error(`${badCommits} bad commit(s) encountered. Please fix the above errors`);
   }
 }
+
 async function main() {
   try {
     const repoToken = getInput('repo-token', { required: true });
-    await verifyCommits(repoToken);
+
     debug('Received repo token');
+
+    await verifyCommits(repoToken);
   } catch (e) {
     setFailed(`Action failed with error: ${e.message}`);
   }
