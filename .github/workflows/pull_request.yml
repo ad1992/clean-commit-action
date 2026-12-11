@@ -1,5 +1,7 @@
 name: Pull request
 # This workflow is triggered on pull requests for the repository.
+# It runs the action from the pull request itself, so that changes
+# to the action are tested before they are merged and released.
 on: [pull_request]
 
 jobs:
@@ -7,7 +9,10 @@ jobs:
     name: Job to prevent bad commit messages
     runs-on: ubuntu-latest
     steps:
+      - name: Check out the action
+        uses: actions/checkout@v7
+
       - name: Clean commit step
-        uses: TrenchBroom/clean-commit-action@v0.8.2
+        uses: ./
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
