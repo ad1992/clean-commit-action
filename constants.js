@@ -1,1 +1,1 @@
-export const BAD_KEYWORDS = ['fixup!', 'dropme!', 'fixme!', 'moveme!', 'squashme!'];
+export const BAD_KEYWORDS = ['amend!', 'fixup!', 'dropme!', 'fixme!', 'moveme!', 'squashme!'];

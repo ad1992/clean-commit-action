@@ -37508,7 +37508,7 @@ function getOctokit(token, options, ...additionalPlugins) {
 }
 //# sourceMappingURL=github.js.map
 ;// CONCATENATED MODULE: ./constants.js
-const BAD_KEYWORDS = ['fixup!', 'dropme!', 'fixme!', 'moveme!', 'squashme!'];
+const BAD_KEYWORDS = ['amend!', 'fixup!', 'dropme!', 'fixme!', 'moveme!', 'squashme!'];
 
 ;// CONCATENATED MODULE: ./index.js
 
