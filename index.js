@@ -18,10 +18,11 @@ function filterCommit(commit) {
 
 async function verifyCommits(repoToken) {
   const client = getOctokit(repoToken);
-  const { data: commits } = await client.rest.pulls.listCommits({
+  const commits = await client.paginate(client.rest.pulls.listCommits, {
     owner: context.repo.owner,
     repo: context.repo.repo,
-    pull_number: context.issue.number
+    pull_number: context.issue.number,
+    per_page: 100
   });
 
   debug(`There are ${commits.length} commits in this pull request`);

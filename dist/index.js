@@ -37531,10 +37531,11 @@ function filterCommit(commit) {
 
 async function verifyCommits(repoToken) {
   const client = getOctokit(repoToken);
-  const { data: commits } = await client.rest.pulls.listCommits({
+  const commits = await client.paginate(client.rest.pulls.listCommits, {
     owner: github_context.repo.owner,
     repo: github_context.repo.repo,
-    pull_number: github_context.issue.number
+    pull_number: github_context.issue.number,
+    per_page: 100
   });
 
   core_debug(`There are ${commits.length} commits in this pull request`);
