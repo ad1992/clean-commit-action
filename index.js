@@ -1,7 +1,7 @@
-const { getInput, setFailed, debug, error } = require('@actions/core');
-const { getOctokit, context } = require('@actions/github');
+import { getInput, setFailed, debug, error } from '@actions/core';
+import { getOctokit, context } from '@actions/github';
 
-const { BAD_KEYWORDS } = require('./constants');
+import { BAD_KEYWORDS } from './constants.js';
 
 function filterCommit(commit) {
   commit = commit.toLowerCase();

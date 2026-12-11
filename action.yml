@@ -5,7 +5,7 @@ inputs:
     description: 'Token for the repository. This can be passed using {{ secrets.GITHUB_TOKEN }}'
     required: true
 runs:
-  using: 'node20'
+  using: 'node24'
   main: 'dist/index.js'
 branding:
   icon: git-commit
