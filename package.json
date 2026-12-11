@@ -1,6 +1,6 @@
 {
   "name": "clean-commit-action",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "main": "index.js",
   "repository": "git@github.com:TrenchBroom/clean-commit-action.git",
   "author": "Aakansha Doshi <aakansha1216@gmail.com>",
